@@ -1,0 +1,50 @@
+{
+  "name": "cloudflare-jsd",
+  "version": "0.1.0",
+  "description": "Cloudflare JavaScript Detections (JSD) solved without a browser: the post of the page's jsd/main.js, built from a stored property census",
+  "license": "MIT",
+  "author": "Resolvr Labs (https://resolvr.com)",
+  "homepage": "https://github.com/resolvrlabs/cloudflare-jsd#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/resolvrlabs/cloudflare-jsd.git"
+  },
+  "bugs": {
+    "url": "https://github.com/resolvrlabs/cloudflare-jsd/issues"
+  },
+  "keywords": [
+    "cloudflare",
+    "jsd",
+    "javascript-detections",
+    "cf_clearance",
+    "fingerprint"
+  ],
+  "type": "commonjs",
+  "main": "src/index.js",
+  "types": "src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "jsd": "bin/jsd.js"
+  },
+  "files": [
+    "src",
+    "census",
+    "bin",
+    "cli",
+    "tools",
+    "docs"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "census": "node bin/jsd.js census"
+  }
+}

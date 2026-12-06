@@ -1,0 +1,5 @@
+node_modules/
+.DS_Store
+*.har
+# Collected census files carry the collecting machine's details: keep them out of the repository
+jsd-census-*.json
