@@ -11,10 +11,12 @@ solve.
 
 | Census | File | Serves |
 | --- | --- | --- |
-| Chrome 158, Windows | `chrome158.windows.json` | Chrome 158–159 on Windows |
+| Chrome 159, Windows | `chrome159.windows.json` | Chrome 159–160 on Windows |
+| Chrome 158, Windows | `chrome158.windows.json` | Chrome 158 on Windows |
 | Chrome 157, Windows | `chrome157.windows.json` | Chrome 156–157 on Windows |
 | Chrome 158, macOS | `chrome158.macos.json` | Chrome 157–159 on macOS |
-| Chrome 158, Android phone | `chrome158.android.json` | Chrome 157–159 on an Android phone, with `sec-ch-ua-mobile: ?1` |
+| Chrome 159, Android phone | `chrome159.android.json` | Chrome 159–160 on an Android phone, with `sec-ch-ua-mobile: ?1` |
+| Chrome 158, Android phone | `chrome158.android.json` | Chrome 157–158 on an Android phone, with `sec-ch-ua-mobile: ?1` |
 
 - A user-agent gets the census of its own platform, never another's.
 - With no census for its exact version, Chrome uses the nearest within one

@@ -14,7 +14,7 @@ node bin/jsd.js build --url 'https://example.com/' --page page.html \
 node bin/jsd.js decode --script main.js --body body.txt
 
 # read a collected file or a capture, and check or write its census
-node bin/jsd.js census jsd-census-chrome159-windows.json --check
+node bin/jsd.js census jsd-census-chrome160-windows.json --check
 ```
 
 | Option | Description |

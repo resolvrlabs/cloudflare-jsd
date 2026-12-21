@@ -102,7 +102,7 @@ test("an unknown command prints the usage, and a missing option or a census no p
     });
 
     assert.equal(linux.code, 1);
-    assert.match(linux.output, /^jsd build: there is no census of Chrome 158 on the user-agent's platform/m);
+    assert.match(linux.output, new RegExp(`^jsd build: there is no census of Chrome ${CENSUS_MAJOR} on the user-agent's platform`, "m"));
 
     const noParams = run({
         files: { "page.html": "<html><body>no loader</body></html>", "main.js": makeScript() },
