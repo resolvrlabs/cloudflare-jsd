@@ -9,10 +9,12 @@ const { browserOf } = require("./identity.js");
 // before a file exists.
 const CENSUS = [
     { browser: "Chrome", major: 158, platform: "macOS", variant: "", load: () => require("../census/chrome158.macos.json") },
+    { browser: "Chrome", major: 159, platform: "Windows", variant: "", load: () => require("../census/chrome159.windows.json") },
     { browser: "Chrome", major: 158, platform: "Windows", variant: "", load: () => require("../census/chrome158.windows.json") },
     { browser: "Chrome", major: 157, platform: "Windows", variant: "", load: () => require("../census/chrome157.windows.json") },
     // One phone (412 x 915 at 2.625, 9 cores). It has the touch handlers, NFC, contacts and
     // window.orientation that desktop Chrome lacks, and none of the desktop-only APIs.
+    { browser: "Chrome", major: 159, platform: "Android", variant: "", load: () => require("../census/chrome159.android.json") },
     { browser: "Chrome", major: 158, platform: "Android", variant: "", load: () => require("../census/chrome158.android.json") },
 ];
 

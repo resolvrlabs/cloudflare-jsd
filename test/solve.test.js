@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
 
 const jsd = require("./jsd.js");
 const {
-    ALPHABET, BUILD, CENSUS_MAJOR, chromeAt, CHROME_UA, MAC_UA, LINUX_UA, FIREFOX_UA, ANDROID_UA, IPHONE_UA, SAFARI_UA,
+    ALPHABET, BUILD, CENSUS_MAJOR, MAC_MAJOR, chromeAt, CHROME_UA, MAC_UA, LINUX_UA, FIREFOX_UA, ANDROID_UA, IPHONE_UA, SAFARI_UA,
     ORIGIN, PAGE_URL, LOADER_URL, SCRIPT_URL, POST_URL, IDENTITY,
     failure, failureWith, makeScript, makePage, scriptStringsWithout, answers, makeClient, runSolve, headerNames,
 } = require("./helpers.js");
@@ -64,7 +64,7 @@ test("the document's clock in the post is the zone the caller names", async () =
 test("a macOS identity posts the macOS census, a Chrome one version ahead the newest list", async () => {
     const mac = makeClient();
 
-    assert.deepEqual((await runSolve(mac, { identity: { ...IDENTITY, userAgent: MAC_UA, secPlatform: undefined } })).census, { browser: "Chrome", major: CENSUS_MAJOR });
+    assert.deepEqual((await runSolve(mac, { identity: { ...IDENTITY, userAgent: MAC_UA, secPlatform: undefined } })).census, { browser: "Chrome", major: MAC_MAJOR });
     assert.deepEqual(Object.fromEntries(mac.sent[0].headers)["sec-ch-ua-platform"], '"macOS"');
 
     const payload = JSON.parse(jsd.decodePayload({ body: mac.sent[2].body, alphabet: ALPHABET }).text).payload;

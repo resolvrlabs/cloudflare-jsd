@@ -5,7 +5,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 
 const jsd = require("./jsd.js");
-const { CHROME_UA, MAC_UA, profileFor } = require("./helpers.js");
+const { MAC_MAJOR, chromeAt, CHROME_UA, MAC_UA, ANDROID_UA, profileFor } = require("./helpers.js");
 
 const groupOf = (census, name) => Object.keys(census).find((key) => census[key].includes(name));
 
@@ -78,11 +78,14 @@ test("each platform's census is its own list", () => {
     assert.equal(pathsOf(mac).size, jsd.censusFor({ userAgent: MAC_UA }).paths);
 });
 
-// The engine lists a property at the same place on every platform. The Windows census is in the
-// engine's own order, the macOS one was put in order from a post's groups: with the same values,
-// also ones that join another group, both have to give the same lists for the paths they share.
-test("the censuses agree on the place of every property they share", () => {
-    const templates = [CHROME_UA, MAC_UA].map((userAgent) => jsd.censusFor({ userAgent, variant: "" }));
+// One version of the engine lists a property at the same place on every platform. The Windows
+// census is in the engine's own order, the macOS one was put in order from a post's groups: with
+// the same values, also ones that join another group, both have to give the same lists for the
+// paths they share.
+test("the censuses of one version agree on the place of every property they share", () => {
+    const templates = [chromeAt(MAC_MAJOR), MAC_UA].map((userAgent) => jsd.censusFor({ userAgent, variant: "" }));
+
+    assert.equal(templates[0].major, templates[1].major);
 
     const shared = (census, other) => {
         const names = new Set(Object.values(other).flat());
@@ -112,6 +115,16 @@ test("the censuses agree on the place of every property they share", () => {
 
         assert.deepEqual(shared(windows, mac), shared(mac, windows), JSON.stringify(device));
     }
+
+    // Windows and an Android phone are both in the engine's own order: the same one
+    const [desktop, phone] = [CHROME_UA, ANDROID_UA].map((userAgent) => {
+        const template = jsd.censusFor({ userAgent });
+
+        return { major: template.major, paths: template.targets.flatMap((target) => target.runs.flatMap(([, names]) => names.map((name) => target.prefix + name))) };
+    });
+
+    assert.equal(desktop.major, phone.major);
+    assert.deepEqual(desktop.paths.filter((name) => phone.paths.includes(name)), phone.paths.filter((name) => desktop.paths.includes(name)));
 });
 
 test("array-index keys come first in the JSON, as a browser serialises the script's object", () => {

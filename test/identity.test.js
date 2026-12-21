@@ -4,11 +4,11 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 
 const jsd = require("./jsd.js");
-const { CENSUS_MAJOR, chromeAt, CHROME_UA, MAC_UA, LINUX_UA, FIREFOX_UA, ANDROID_UA, IPHONE_UA, SAFARI_UA, androidWith } = require("./helpers.js");
+const { CENSUS_MAJOR, MAC_MAJOR, chromeAt, CHROME_UA, MAC_UA, LINUX_UA, FIREFOX_UA, ANDROID_UA, IPHONE_UA, SAFARI_UA, androidWith } = require("./helpers.js");
 
 test("a user-agent is read as its browser, its major version and its platform", () => {
     assert.deepEqual(jsd.browserOf({ userAgent: CHROME_UA }), { browser: "Chrome", major: CENSUS_MAJOR, platform: "Windows", mobile: false });
-    assert.deepEqual(jsd.browserOf({ userAgent: MAC_UA }), { browser: "Chrome", major: CENSUS_MAJOR, platform: "macOS", mobile: false });
+    assert.deepEqual(jsd.browserOf({ userAgent: MAC_UA }), { browser: "Chrome", major: MAC_MAJOR, platform: "macOS", mobile: false });
     assert.deepEqual(jsd.browserOf({ userAgent: FIREFOX_UA }), { browser: "", major: 0, platform: "Windows", mobile: false });
     assert.deepEqual(jsd.browserOf({ userAgent: LINUX_UA }), { browser: "Chrome", major: CENSUS_MAJOR, platform: "", mobile: false });
     assert.deepEqual(jsd.browserOf({ userAgent: ANDROID_UA }), { browser: "Chrome", major: CENSUS_MAJOR, platform: "Android", mobile: true });
@@ -32,8 +32,8 @@ test("a census stands for Chrome on its own platform, at its version or the one 
 
     // One version from a stored census: that one. Two: none
     assert.equal(jsd.censusMismatch({ userAgent: chromeAt(CENSUS_MAJOR + 1) }), "");
-    assert.equal(jsd.censusMismatch({ userAgent: MAC_UA.replace(`Chrome/${CENSUS_MAJOR}`, `Chrome/${CENSUS_MAJOR - 1}`) }), "");
-    assert.match(jsd.censusMismatch({ userAgent: MAC_UA.replace(`Chrome/${CENSUS_MAJOR}`, `Chrome/${CENSUS_MAJOR - 2}`) }), new RegExp(`no census of Chrome ${CENSUS_MAJOR - 2} on macOS or of the version before or after it`));
+    assert.equal(jsd.censusMismatch({ userAgent: MAC_UA.replace(`Chrome/${MAC_MAJOR}`, `Chrome/${MAC_MAJOR - 1}`) }), "");
+    assert.match(jsd.censusMismatch({ userAgent: MAC_UA.replace(`Chrome/${MAC_MAJOR}`, `Chrome/${MAC_MAJOR - 2}`) }), new RegExp(`no census of Chrome ${MAC_MAJOR - 2} on macOS or of the version before or after it`));
     assert.match(jsd.censusMismatch({ userAgent: chromeAt(CENSUS_MAJOR + 2) }), new RegExp(`no census of Chrome ${CENSUS_MAJOR + 2} on Windows or of the version before or after it`));
 
     assert.match(jsd.censusMismatch({ userAgent: SAFARI_UA }), /another browser/);

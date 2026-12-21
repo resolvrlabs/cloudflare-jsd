@@ -7,7 +7,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const jsd = require("./jsd.js");
-const { CENSUS_DIR, CENSUS_MAJOR, chromeAt, CHROME_UA, MAC_UA, LINUX_UA, FIREFOX_UA, IPHONE_UA, ANDROID_UA, failure, profileFor } = require("./helpers.js");
+const { CENSUS_DIR, CENSUS_MAJOR, chromeAt, CHROME_UA, MAC_UA, LINUX_UA, FIREFOX_UA, IPHONE_UA, ANDROID_UA, androidWith, failure, profileFor } = require("./helpers.js");
 
 test("an identity gets the census of its own platform, and none of a platform or a phone no census is of", () => {
     assert.deepEqual([...new Set(jsd.censusList.map((line) => line.platform))].sort(), ["Android", "Windows", "macOS"]);
@@ -56,7 +56,6 @@ test("every seed of one browser, version and platform posts the one stored censu
         const census = jsd.buildCensus({ profile });
 
         assert.equal(jsd.censusFor({ userAgent: CHROME_UA, seed: profile.seed }), stored);
-        assert.equal(Object.values(census).flat().includes("n.globalPrivacyControl"), false);
         assert.equal(Object.values(census).flat().length, stored.paths);
     }
 
@@ -66,14 +65,38 @@ test("every seed of one browser, version and platform posts the one stored censu
 
 test("a version's census is that version's list", () => {
     const older = chromeAt(157);
+    const androidAt = (major) => androidWith(`Chrome/${major}.0.0.0 Mobile Safari/537.36`);
     const census = jsd.buildCensus({ profile: profileFor({ userAgent: older }) });
-    const newer = jsd.buildCensus({ profile: profileFor(), template: jsd.censusFor({ userAgent: CHROME_UA, variant: "" }) });
+    const newer = jsd.buildCensus({ profile: profileFor({ userAgent: chromeAt(158) }) });
 
     // 157 still has the XSLT processor and fenced frames, 158 has the install element instead
     assert.ok(census.N.includes("XSLTProcessor") && census.N.includes("HTMLFencedFrameElement") && !census.N.includes("HTMLInstallElement"));
     assert.ok(!newer.N.includes("XSLTProcessor") && newer.N.includes("HTMLInstallElement"));
     assert.deepEqual(census[older], ["n.userAgent"]);
     assert.equal(jsd.censusFor({ userAgent: older }).major, 157);
+
+    // 159 has navigator.globalPrivacyControl and four WebTransport interfaces, and no
+    // ProtectedAudience; requestResize and SharedWorker are listed at another place
+    for (const [earlier, later] of [[chromeAt(158), chromeAt(159)], [androidAt(158), androidAt(159)]]) {
+        const before = jsd.buildCensus({ profile: profileFor({ userAgent: earlier }) });
+        const after = jsd.buildCensus({ profile: profileFor({ userAgent: later }) });
+
+        assert.equal(jsd.censusFor({ userAgent: earlier }).major, 158);
+        assert.equal(jsd.censusFor({ userAgent: later }).major, 159);
+
+        assert.ok(after.F.includes("n.globalPrivacyControl") && !Object.values(before).flat().includes("n.globalPrivacyControl"));
+
+        for (const name of ["WebTransportDatagramsWritable", "WebTransportReceiveStream", "WebTransportSendGroup", "WebTransportSendStream"]) {
+            assert.ok(after.N.includes(name) && !before.N.includes(name), name);
+        }
+
+        assert.ok(before.N.includes("ProtectedAudience") && !after.N.includes("ProtectedAudience"));
+
+        assert.equal(after.N[after.N.indexOf("requestResize") - 1], "requestIdleCallback");
+        assert.equal(after.N[after.N.indexOf("SharedWorker") - 1], "SerialPort");
+        assert.equal(before.N[before.N.indexOf("requestResize") + 1], "webkitRequestFileSystem");
+        assert.equal(before.N[before.N.indexOf("SharedWorker") - 1], "Sanitizer");
+    }
 });
 
 // A list one Chrome version off sets the same clearance as the version's own, in both directions;
@@ -83,7 +106,7 @@ test("a Chrome user-agent without a census of its version posts the list of the 
     const stored = [...new Set(jsd.censusList.filter((line) => line.browser === "Chrome" && line.platform === "Windows").map((line) => line.major))].sort((first, second) => first - second);
     const oldest = stored[0];
 
-    assert.deepEqual(stored, [157, 158]);
+    assert.deepEqual(stored, [157, 158, 159]);
 
     // Its own version first, however near another is
     for (const major of stored) assert.equal(jsd.censusFor({ userAgent: chromeAt(major), variant: "" }).major, major);
@@ -129,7 +152,7 @@ test("an Android phone's census is a phone's list", () => {
 
     for (const name of ["ontouchstart", "onorientationchange", "d.ontouchstart"]) assert.ok(census.x.includes(name), name);
     for (const name of ["NDEFReader", "ContactsManager", "BarcodeDetector"]) assert.ok(census.N.includes(name), name);
-    for (const name of ["n.install", "documentPictureInPicture", "queryLocalFonts", "n.registerProtocolHandler", "n.globalPrivacyControl"]) assert.equal(paths.has(name), false, name);
+    for (const name of ["n.install", "documentPictureInPicture", "queryLocalFonts", "n.registerProtocolHandler"]) assert.equal(paths.has(name), false, name);
 
     assert.ok(census.F.includes("n.pdfViewerEnabled"));
 });

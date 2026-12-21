@@ -22,7 +22,9 @@ const CENSUS_MAJOR = Math.max(...jsd.censusList.filter((line) => line.browser ==
 
 const chromeAt = (major) => `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${major}.0.0.0 Safari/537.36`;
 const CHROME_UA = chromeAt(CENSUS_MAJOR);
-const MAC_UA = `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${CENSUS_MAJOR}.0.0.0 Safari/537.36`;
+// macOS runs as the newest browser a macOS census is stored for, which can be an older one
+const MAC_MAJOR = Math.max(...jsd.censusList.filter((line) => line.platform === "macOS").map((line) => line.major));
+const MAC_UA = `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${MAC_MAJOR}.0.0.0 Safari/537.36`;
 const LINUX_UA = `Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${CENSUS_MAJOR}.0.0.0 Safari/537.36`;
 const FIREFOX_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:161.0) Gecko/20100101 Firefox/161.0";
 const IPHONE_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 27_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/158.0.0.0 Mobile/15E148 Safari/604.1";
@@ -178,6 +180,7 @@ module.exports = {
     RAY,
     ZONE,
     CENSUS_MAJOR,
+    MAC_MAJOR,
     chromeAt,
     CHROME_UA,
     MAC_UA,

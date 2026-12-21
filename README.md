@@ -91,10 +91,12 @@ and prove each step with the tests it describes.
 
 | Browser | Platform | Serves |
 | --- | --- | --- |
-| Chrome 158 | Windows | Chrome 158–159 |
+| Chrome 159 | Windows | Chrome 159–160 |
+| Chrome 158 | Windows | Chrome 158 |
 | Chrome 157 | Windows | Chrome 156–157 |
 | Chrome 158 | macOS | Chrome 157–159 |
-| Chrome 158 | Android phone | Chrome 157–159, with `sec-ch-ua-mobile: ?1` |
+| Chrome 159 | Android phone | Chrome 159–160, with `sec-ch-ua-mobile: ?1` |
+| Chrome 158 | Android phone | Chrome 157–158, with `sec-ch-ua-mobile: ?1` |
 
 A Chrome user-agent gets the census of its own platform, at its own version or
 the one next to it.
@@ -103,10 +105,10 @@ the one next to it.
 
 ```sh
 # 1. In the real browser (a normal window, any https page), paste tools/collect.js
-#    into the DevTools console. It downloads jsd-census-chrome159-windows.json.
+#    into the DevTools console. It downloads jsd-census-chrome160-windows.json.
 
-node bin/jsd.js census jsd-census-chrome159-windows.json            # 2. compare with the stored censuses
-node bin/jsd.js census jsd-census-chrome159-windows.json --update   # 3. write census/chrome159.windows.json
+node bin/jsd.js census jsd-census-chrome160-windows.json            # 2. compare with the stored censuses
+node bin/jsd.js census jsd-census-chrome160-windows.json --update   # 3. write census/chrome160.windows.json
 #    (a new version first prints the line to add to CENSUS in src/census.js)
 
 npm test                                                            # 4. then open a pull request
